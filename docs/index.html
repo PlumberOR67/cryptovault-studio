@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CryptoVault Studio — Комплекс криптографической защиты данных</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b132b'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%2300d4ff' font-family='Segoe UI,Arial,sans-serif' font-weight='900' font-size='28'%3ECV%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">CV</div>
+      <div>
+        <h1>CryptoVault Studio</h1>
+        <small>Web Crypto API • Local Zero-Trust</small>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-btn active" data-tab="aes">
+        <span>Шифрование AES-256</span>
+        <span class="badge-tag">GCM</span>
+      </button>
+      <button class="nav-btn" data-tab="rsa">
+        <span>Открытый ключ RSA</span>
+        <span class="badge-tag">2048</span>
+      </button>
+      <button class="nav-btn" data-tab="ecdsa">
+        <span>Цифровая подпись ЭЦП</span>
+        <span class="badge-tag">P-256</span>
+      </button>
+      <button class="nav-btn" data-tab="hash">
+        <span>Хеширование и HMAC</span>
+        <span class="badge-tag">SHA</span>
+      </button>
+      <button class="nav-btn" data-tab="stego">
+        <span>Стеганография PNG</span>
+        <span class="badge-tag">LSB</span>
+      </button>
+      <button class="nav-btn" data-tab="keygen">
+        <span>Генератор ключей</span>
+        <span class="badge-tag">CSPRNG</span>
+      </button>
+    </nav>
+
+    <div class="student-card">
+      <strong>Кайролданов Галымжан</strong>
+      Группа: ИТЗД 25/23
+      <span class="uni">Esil University • 2026</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h2 id="pageTitle">Симметричное шифрование файлов и текста (AES-256-GCM)</h2>
+        <p id="pageDesc">Аутентифицированное шифрование с защитой целостности и выработкой ключа PBKDF2-HMAC-SHA256 (310 000 итераций)</p>
+      </div>
+      <div class="pill-secure">100% локально • без отправки в сеть</div>
+    </header>
+
+    <!-- 1. AES-256-GCM -->
+    <section id="tab-aes" class="panel active">
+      <div class="card">
+        <h3>
+          <span>Пароль шифрования и оценка стойкости</span>
+          <button class="btn btn-ghost btn-sm" id="aesGenPwdBtn">Сгенерировать стойкий пароль</button>
+        </h3>
+        <div class="row" style="margin-top:0">
+          <input type="password" id="aesPassword" placeholder="Введите секретный пароль..." style="flex:1" />
+          <button class="btn btn-ghost btn-sm" id="aesTogglePwd">Показать</button>
+        </div>
+        <div class="strength-wrap">
+          <div class="strength-bar"><div class="strength-fill" id="aesStrengthFill"></div></div>
+          <div class="strength-meta">
+            <span id="aesStrengthLabel">Оценка: введите пароль</span>
+            <span id="aesStrengthEntropy">Энтропия: 0 бит</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3><span>Шифрование / Расшифровка текста</span><span class="sub">Контейнер CVLT (Base64)</span></h3>
+          <label>Исходный текст или Base64-контейнер</label>
+          <textarea id="aesTextInput" placeholder="Введите конфиденциальное сообщение или вставьте зашифрованный контейнер..."></textarea>
+          <div class="row">
+            <button class="btn" id="aesEncryptTextBtn">Зашифровать текст</button>
+            <button class="btn btn-emerald" id="aesDecryptTextBtn">Расшифровать текст</button>
+            <button class="btn btn-ghost btn-sm" id="aesSampleBtn">Пример</button>
+          </div>
+          <label>Результат</label>
+          <textarea id="aesTextOutput" class="mono" readonly placeholder="Здесь появится результат..."></textarea>
+          <div class="row">
+            <button class="btn btn-ghost btn-sm" id="aesCopyOutBtn">Копировать</button>
+            <button class="btn btn-ghost btn-sm" id="aesMoveInBtn">Перенести на вход</button>
+          </div>
+          <div id="aesTextStatus" class="status-box"></div>
+        </div>
+
+        <div class="card">
+          <h3><span>Шифрование / Расшифровка любых файлов</span><span class="sub">Формат .cvault</span></h3>
+          <label class="dropzone" id="aesDropzone">
+            <input type="file" id="aesFileInput" />
+            <div><strong>Нажмите или перетащите файл сюда</strong></div>
+            <div style="font-size:12px; margin-top:4px;">Поддерживаются документы PDF, DOCX, фото, архивы и контейнеры .cvault</div>
+            <div id="aesFileChip" class="file-chip" style="display:none;"></div>
+          </label>
+          <div class="row">
+            <button class="btn" id="aesEncryptFileBtn">Зашифровать файл → .cvault</button>
+            <button class="btn btn-emerald" id="aesDecryptFileBtn">Расшифровать .cvault</button>
+          </div>
+          <div id="aesFileStatus" class="status-box"></div>
+          <div style="margin-top:14px; font-size:12.5px; color:var(--muted);">
+            <strong>Как это защищено:</strong> каждый файл получает уникальную случайную соль (128 бит), вектор инициализации IV (96 бит), ключ AES-256 через PBKDF2-SHA256 и тег аутентификации GCM (128 бит) с проверкой заголовка (AAD). Подмена даже 1 байта немедленно блокирует расшифровку.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. RSA-OAEP HYBRID -->
+    <section id="tab-rsa" class="panel">
+      <div class="card">
+        <h3>
+          <span>1. Генерация пары ключей RSA-2048 (Открытый K1 + Секретный K2)</span>
+          <button class="btn btn-purple" id="rsaGenBtn">Сгенерировать пару ключей RSA-2048</button>
+        </h3>
+        <div class="grid-2">
+          <div>
+            <label>Открытый ключ (Public Key — PEM, можно передавать открыто)</label>
+            <textarea id="rsaPubPem" class="mono" rows="6" placeholder="-----BEGIN PUBLIC KEY-----"></textarea>
+            <div class="row">
+              <button class="btn btn-ghost btn-sm" id="rsaDlPubBtn">Скачать public.pem</button>
+              <button class="btn btn-ghost btn-sm" id="rsaCopyPubBtn">Копировать</button>
+            </div>
+          </div>
+          <div>
+            <label>Секретный ключ (Private Key — PEM, хранить в тайне!)</label>
+            <textarea id="rsaPrivPem" class="mono" rows="6" placeholder="-----BEGIN PRIVATE KEY-----"></textarea>
+            <div class="row">
+              <button class="btn btn-ghost btn-sm" id="rsaDlPrivBtn">Скачать private.pem</button>
+              <button class="btn btn-ghost btn-sm" id="rsaCopyPrivBtn">Копировать</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3><span>2. Гибридное шифрование открытым ключом</span><span class="sub">RSA-OAEP + AES-256</span></h3>
+          <label>Секретное сообщение для получателя</label>
+          <textarea id="rsaPlainInput" placeholder="Введите текст (любой длины — шифруется случайным сеансовым ключом AES-256, а ключ защищается RSA-2048)..."></textarea>
+          <div class="row">
+            <button class="btn btn-purple" id="rsaEncryptBtn">Зашифровать открытым ключом</button>
+            <button class="btn btn-ghost btn-sm" id="rsaSampleBtn">Демо-текст</button>
+          </div>
+          <label>Зашифрованный конверт (JSON)</label>
+          <textarea id="rsaCipherOut" class="mono" rows="7" placeholder="Зашифрованный конверт появится здесь..."></textarea>
+        </div>
+
+        <div class="card">
+          <h3><span>3. Расшифровка секретным ключом</span><span class="sub">Только владелец K2</span></h3>
+          <label>Вставьте зашифрованный конверт (JSON)</label>
+          <textarea id="rsaCipherIn" class="mono" rows="7" placeholder='{"scheme": "RSA-OAEP-2048 + AES-256-GCM", ...}'></textarea>
+          <div class="row">
+            <button class="btn btn-emerald" id="rsaDecryptBtn">Расшифровать секретным ключом</button>
+            <button class="btn btn-ghost btn-sm" id="rsaCopyEnvBtn">Взять конверт слева</button>
+          </div>
+          <label>Расшифрованное сообщение</label>
+          <textarea id="rsaPlainOut" readonly placeholder="Исходный текст после расшифровки..."></textarea>
+          <div id="rsaStatus" class="status-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ECDSA DIGITAL SIGNATURE -->
+    <section id="tab-ecdsa" class="panel">
+      <div class="card">
+        <h3>
+          <span>1. Ключи электронной цифровой подписи (ECDSA P-256)</span>
+          <button class="btn btn-emerald" id="ecdsaGenBtn">Сгенерировать ключи ЭЦП</button>
+        </h3>
+        <div class="grid-2">
+          <div>
+            <label>Открытый ключ проверки (Public Key PEM)</label>
+            <textarea id="ecdsaPubPem" class="mono" rows="4" placeholder="-----BEGIN PUBLIC KEY-----"></textarea>
+          </div>
+          <div>
+            <label>Личный ключ подписи (Private Key PEM)</label>
+            <textarea id="ecdsaPrivPem" class="mono" rows="4" placeholder="-----BEGIN PRIVATE KEY-----"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3><span>2. Подписать документ или файл</span><span class="sub">SHA-256 + ECDSA</span></h3>
+          <label>Имя подписанта</label>
+          <input type="text" id="ecdsaSigner" value="Кайролданов Галымжан" />
+          <label>Текст документа (или выберите файл ниже)</label>
+          <textarea id="ecdsaDocText" placeholder="Введите текст договора, приказа или сообщения..."></textarea>
+          <label class="dropzone" style="margin-top:10px; padding:12px;">
+            <input type="file" id="ecdsaFileInput" />
+            <span id="ecdsaFileLabel">Опционально: выбрать файл для подписания / проверки</span>
+          </label>
+          <div class="row">
+            <button class="btn btn-emerald" id="ecdsaSignBtn">Подписать (Создать ЭЦП)</button>
+            <button class="btn btn-ghost btn-sm" id="ecdsaSampleBtn">Пример документа</button>
+            <button class="btn btn-ghost btn-sm" id="ecdsaClearFileBtn">Сбросить файл</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3><span>3. Сертификат ЭЦП и проверка подлинности</span><span class="sub">Контроль подделки</span></h3>
+          <label>Цифровая подпись (.sig.json)</label>
+          <textarea id="ecdsaSigJson" class="mono" rows="9" placeholder="Сгенерированный сертификат подписи появится здесь..."></textarea>
+          <div class="row">
+            <button class="btn" id="ecdsaVerifyBtn">Проверить подпись</button>
+            <button class="btn btn-ghost btn-sm" id="ecdsaDlSigBtn">Скачать .sig.json</button>
+            <button class="btn btn-ghost btn-sm" id="ecdsaTamperBtn">Симулировать подделку текста</button>
+          </div>
+          <div id="ecdsaStatus" class="status-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. HASHING & HMAC -->
+    <section id="tab-hash" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h3><span>Вычисление контрольных сумм (Хеширование)</span><span class="sub">SHA-256 / 384 / 512</span></h3>
+          <label>Текст для хеширования</label>
+          <textarea id="hashTextInput" placeholder="Введите текст — хеши пересчитываются мгновенно..."></textarea>
+          <label class="dropzone" style="margin-top:10px; padding:14px;">
+            <input type="file" id="hashFileInput" />
+            <span id="hashFileLabel">Или выберите файл для проверки целостности</span>
+          </label>
+          <label>Секретный ключ для HMAC-SHA256 (опционально)</label>
+          <input type="text" id="hmacKeyInput" placeholder="Введите секретный ключ для кода аутентификации HMAC..." />
+          <div class="row">
+            <button class="btn" id="hashComputeBtn">Вычислить хеши</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3><span>Результаты и сравнение целостности</span><span class="sub">Односторонняя функция</span></h3>
+          <label>SHA-256</label>
+          <input type="text" id="outSha256" class="mono" readonly />
+          <label>SHA-384</label>
+          <input type="text" id="outSha384" class="mono" readonly />
+          <label>SHA-512</label>
+          <input type="text" id="outSha512" class="mono" readonly />
+          <label>HMAC-SHA256</label>
+          <input type="text" id="outHmac" class="mono" readonly placeholder="Введите ключ HMAC слева..." />
+
+          <label style="margin-top:16px;">Эталонный SHA-256 для сверки</label>
+          <input type="text" id="hashCompareInput" class="mono" placeholder="Вставьте ожидаемый SHA-256 для проверки совпадения..." />
+          <div id="hashCompareStatus" class="status-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. STEGANOGRAPHY -->
+    <section id="tab-stego" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h3><span>Скрыть зашифрованное сообщение в PNG</span><span class="sub">AES-256-GCM + LSB</span></h3>
+          <label class="dropzone" style="padding:14px;">
+            <input type="file" id="stegoCoverInput" accept="image/png,image/jpeg,image/webp" />
+            <span id="stegoCoverLabel">Загрузите изображение-контейнер (или создайте демо-фон кнопкой ниже)</span>
+          </label>
+          <div class="row">
+            <button class="btn btn-ghost btn-sm" id="stegoDemoImgBtn">Создать демо-изображение 640×360</button>
+          </div>
+          <label>Секретное сообщение</label>
+          <textarea id="stegoSecretText" rows="3" placeholder="Текст, который будет зашифрован и незаметно встроен в пиксели PNG..."></textarea>
+          <label>Пароль защиты сообщения</label>
+          <input type="password" id="stegoEncPwd" placeholder="Пароль для AES-256-GCM..." />
+          <div class="row">
+            <button class="btn btn-purple" id="stegoEmbedBtn">Зашифровать и встроить в PNG</button>
+            <button class="btn btn-emerald" id="stegoDownloadBtn" disabled>Скачать stego.png</button>
+          </div>
+          <div class="canvas-wrap"><canvas id="stegoCanvas" width="640" height="360"></canvas></div>
+          <div id="stegoEmbedStatus" class="status-box"></div>
+        </div>
+
+        <div class="card">
+          <h3><span>Извлечь и расшифровать сообщение из PNG</span><span class="sub">Обратное чтение LSB</span></h3>
+          <label class="dropzone" style="padding:14px;">
+            <input type="file" id="stegoExtractInput" accept="image/png" />
+            <span id="stegoExtractLabel">Загрузите PNG-файл со скрытым сообщением (stego.png)</span>
+          </label>
+          <label>Пароль для расшифровки</label>
+          <input type="password" id="stegoDecPwd" placeholder="Введите пароль..." />
+          <div class="row">
+            <button class="btn" id="stegoExtractBtn">Извлечь и расшифровать</button>
+          </div>
+          <label>Извлечённое сообщение</label>
+          <textarea id="stegoExtractedText" rows="6" readonly placeholder="Здесь появится расшифрованный скрытый текст..."></textarea>
+          <div id="stegoExtractStatus" class="status-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. KEY & PASSWORD GENERATOR -->
+    <section id="tab-keygen" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h3><span>Генератор криптостойких паролей и ключей</span><span class="sub">crypto.getRandomValues</span></h3>
+          <label>Длина пароля: <strong id="kgLenVal">24</strong> символов</label>
+          <input type="range" id="kgLen" min="10" max="64" value="24" style="width:100%" />
+          <div class="row">
+            <label style="margin:0; display:flex; gap:6px; align-items:center;"><input type="checkbox" id="kgUpper" checked /> A–Z</label>
+            <label style="margin:0; display:flex; gap:6px; align-items:center;"><input type="checkbox" id="kgLower" checked /> a–z</label>
+            <label style="margin:0; display:flex; gap:6px; align-items:center;"><input type="checkbox" id="kgDigits" checked /> 0–9</label>
+            <label style="margin:0; display:flex; gap:6px; align-items:center;"><input type="checkbox" id="kgSymbols" checked /> Спецсимволы</label>
+          </div>
+          <div class="row">
+            <button class="btn" id="kgGenPwdBtn">Сгенерировать пароль</button>
+            <button class="btn btn-purple" id="kgGenHex256Btn">256-бит HEX ключ</button>
+            <button class="btn btn-emerald" id="kgGenB64Btn">256-бит Base64 ключ</button>
+          </div>
+          <label>Сгенерированное значение</label>
+          <input type="text" id="kgOut" class="mono" readonly />
+          <div class="row">
+            <button class="btn btn-ghost btn-sm" id="kgCopyBtn">Копировать в буфер</button>
+          </div>
+          <div id="kgAnalysis" class="status-box status-info show" style="margin-top:14px;">
+            Нажмите «Сгенерировать пароль» для расчёта энтропии и времени перебора.
+          </div>
+        </div>
+
+        <div class="card">
+          <h3><span>Связь проекта с лекциями №8–15</span><span class="sub">Esil University</span></h3>
+          <div style="font-size:13.5px; color:var(--muted); display:flex; flex-direction:column; gap:10px;">
+            <div><strong style="color:var(--text);">Лекция №9 (Симметричные системы и VPN):</strong> реализован современный стандарт <code>AES-256-GCM</code> с PBKDF2-SHA256 и защитой целостности контейнера.</div>
+            <div><strong style="color:var(--text);">Лекция №10–11 (Открытый ключ и ЭЦП):</strong> реализовано гибридное шифрование <code>RSA-OAEP-2048 + AES-256</code>, электронная подпись <code>ECDSA P-256</code> и криптографические хеш-функции <code>SHA-256/384/512</code>.</div>
+            <div><strong style="color:var(--text);">Лекции №8, 12–15 (Сетевая и беспроводная защита):</strong> локальное шифрование и подписание файлов защищают данные даже при передаче через открытые сети, недоверенный Wi-Fi (WLAN) или облачные хранилища.</div>
+            <div><strong style="color:var(--text);">Консольная версия (CLI):</strong> в папке <code>cli/cryptovault.mjs</code> доступна полноценная утилита командной строки Node.js (OpenSSL) для автоматизации шифрования и проверки ЭЦП.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Скопировано!</div>
+  <script src="crypto-core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
